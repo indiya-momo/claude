@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>랜덤 픽셀아트 생성기</title>
+<style>
+  :root {
+    --bg: #1b1b22;
+    --panel: #25252f;
+    --accent: #ff7ad9;
+    --text: #f0f0f5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Trebuchet MS', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 24px;
+  }
+  h1 { font-size: 1.4rem; margin: 0; }
+  #stage {
+    background: var(--panel);
+    padding: 16px;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  canvas {
+    image-rendering: pixelated;
+    width: 320px;
+    height: 320px;
+    border-radius: 8px;
+    display: block;
+  }
+  .controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  button {
+    background: var(--accent);
+    color: #1b1b22;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-weight: bold;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+  }
+  button:hover { transform: translateY(-2px); }
+  button:active { transform: translateY(0); }
+  select {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  .hint { opacity: 0.6; font-size: 0.85rem; }
+</style>
+</head>
+<body>
+  <h1>✨ 랜덤 픽셀아트 생성기</h1>
+  <div id="stage">
+    <canvas id="art" width="16" height="16"></canvas>
+  </div>
+  <div class="controls">
+    <select id="palette">
+      <option value="vivid">비비드</option>
+      <option value="pastel">파스텔</option>
+      <option value="mono">모노톤</option>
+      <option value="retro">레트로</option>
+    </select>
+    <button id="generateBtn">🎲 새로 생성</button>
+    <button id="downloadBtn">⬇️ 다운로드</button>
+  </div>
+  <p class="hint">캔버스를 클릭해도 새로 생성됩니다</p>
+
+<script>
+const GRID = 16;
+const canvas = document.getElementById('art');
+const ctx = canvas.getContext('2d');
+const paletteSelect = document.getElementById('palette');
+
+const palettes = {
+  vivid: ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93'],
+  pastel: ['#ffd6e0', '#c1fba4', '#a0e7e5', '#b4a7d6', '#fff3b0'],
+  mono: ['#f0f0f5', '#b8b8c2', '#7a7a85', '#45454f', '#1b1b22'],
+  retro: ['#ef9995', '#7c98c6', '#fcebc4', '#aac7b6', '#3a3a52'],
+};
+
+function randomColor(palette) {
+  return palette[Math.floor(Math.random() * palette.length)];
+}
+
+function generateArt() {
+  const palette = palettes[paletteSelect.value];
+  const half = Math.ceil(GRID / 2);
+  const grid = [];
+
+  for (let y = 0; y < GRID; y++) {
+    const row = [];
+    for (let x = 0; x < half; x++) {
+      const filled = Math.random() > 0.45;
+      row.push(filled ? randomColor(palette) : null);
+    }
+    grid.push(row);
+  }
+
+  ctx.clearRect(0, 0, GRID, GRID);
+  for (let y = 0; y < GRID; y++) {
+    for (let x = 0; x < half; x++) {
+      const color = grid[y][x];
+      if (!color) continue;
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, 1, 1);
+      ctx.fillRect(GRID - 1 - x, y, 1, 1);
+    }
+  }
+}
+
+function downloadArt() {
+  const link = document.createElement('a');
+  link.download = `pixel-art-${Date.now()}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+document.getElementById('generateBtn').addEventListener('click', generateArt);
+document.getElementById('downloadBtn').addEventListener('click', downloadArt);
+canvas.addEventListener('click', generateArt);
+paletteSelect.addEventListener('change', generateArt);
+
+generateArt();
+</script>
+</body>
+</html>
